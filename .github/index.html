@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dizi Arşivim</title>
+    <style>
+        body { font-family: sans-serif; display: flex; margin: 0; background: #0f0f0f; color: #eee; height: 100vh; }
+        .sidebar { width: 300px; background: #1a1a1a; display: flex; flex-direction: column; border-right: 2px solid #ff4757; }
+        .ep-sidebar { width: 250px; background: #222; overflow-y: auto; }
+        .player-container { flex: 1; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .item { padding: 12px; cursor: pointer; border-bottom: 1px solid #333; font-size: 14px; }
+        .item:hover { background: #333; color: #ff4757; }
+        iframe { width: 100%; max-width: 800px; height: 450px; background: black; border-radius: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar" id="diziListesi"></div>
+<div class="ep-sidebar" id="bolumListesi"></div>
+<div class="player-container">
+    <h2 id="baslik">Dizi seç</h2>
+    <iframe id="videoPlayer" src="" frameborder="0" allowfullscreen></iframe>
+</div>
+
+<script>
+    const diziler = [
+        { ad: "Kuzey Yıldızı", final: 64, linkler: ["https://youtu.be/BET9XAbxpi8"] },
+        { ad: "Yeni Gelin", final: 63, linkler: ["https://youtu.be/HMWAITDhWjw"] },
+        { ad: "Ezel", final: 71, linkler: ["https://youtu.be/FSo8aRocl9w"] },
+        { ad: "Kurtlar Vadisi", final: 97, linkler: ["https://youtu.be/wg1KMFNkm8g"] },
+        { ad: "Kurtlar Vadisi Pusu", final: 300, linkler: ["https://youtu.be/eQddhIupB3A"] },
+        { ad: "Poyraz Karayel", final: 82, linkler: ["https://youtu.be/TqJd3E9g_SM"] },
+        { ad: "Sen Anlat Karadeniz", final: 64, linkler: ["https://youtu.be/7H4jvc3ERrc"] },
+        { ad: "Şevkat Yerimdar", final: 44, linkler: ["https://youtu.be/jMyBWkuLciY"] },
+        { ad: "Aşk-ı Memnu", final: 79, linkler: ["https://youtu.be/v-GYCHAc35Y"] },
+        { ad: "Eşref Rüya", final: 47, linkler: ["https://youtu.be/IWZr0PdZfSM"] }
+    ];
+
+    // YouTube linkini embed formatına çeviren fonksiyon
+    function getEmbedUrl(url) {
+        let videoId = "";
+        if (url.includes("youtu.be/")) {
+            videoId = url.split("youtu.be/")[1].split("?")[0];
+        } else if (url.includes("v=")) {
+            videoId = url.split("v=")[1].split("&")[0];
+        }
+        return "https://www.youtube.com/embed/" + videoId;
+    }
+
+    const liste = document.getElementById('diziListesi');
+    diziler.forEach(dizi => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerText = dizi.ad;
+        div.onclick = () => {
+            const bolumler = document.getElementById('bolumListesi');
+            bolumler.innerHTML = `<h3>${dizi.ad} Bölümleri</h3>`;
+            for(let i = 1; i <= dizi.final; i++) {
+                const btn = document.createElement('div');
+                btn.className = 'item';
+                btn.innerText = i + ". Bölüm";
+                btn.onclick = () => {
+                    let player = document.getElementById('videoPlayer');
+                    if(i === 1 && dizi.linkler[0]) {
+                        player.src = getEmbedUrl(dizi.linkler[0]);
+                    } else {
+                        player.src = "https://www.youtube.com/results?search_query=" + encodeURIComponent(dizi.ad + " " + i + ". bölüm");
+                    }
+                    document.getElementById('baslik').innerText = dizi.ad + " " + i + ". Bölüm";
+                };
+                bolumler.appendChild(btn);
+            }
+        };
+        liste.appendChild(div);
+    });
+</script>
+</body>
+</html>
